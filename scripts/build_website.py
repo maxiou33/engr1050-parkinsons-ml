@@ -15,8 +15,8 @@ MODELS = [m['Model'] for m in METRICS]
 NN = next(m for m in METRICS if m['Model'] == 'Neural network')
 BEST = min(METRICS, key=lambda m: m['MAE'])
 REPO = 'https://github.com/maxiou33/engr1050-parkinsons-ml'
-# This branch contains the reviewable source before the main branch is merged.
-SOURCE = REPO + '/blob/codex/parkinsons-final-project/'
+# Use the permanent branch so source links survive deletion of the development branch.
+SOURCE = REPO + '/blob/main/'
 with (ROOT / 'results/example_predictions.csv').open() as f:
     EXAMPLES = list(csv.DictReader(f))
 with (ROOT / 'data/parkinsons_updrs.data').open() as f:
@@ -46,7 +46,7 @@ FOOTER = f'''
   <p><strong>Research:</strong> Tsanas et al. (2010). <cite>Accurate telemonitoring of Parkinson's disease progression by noninvasive speech tests.</cite>
   IEEE Transactions on Biomedical Engineering, 57(4), 884–893.
   <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
-  <p><strong>AI-use disclosure:</strong> OpenAI Codex assisted with the notebook, code, website, explanations,
+  <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
   study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
   no observations or results were invented. The student should review and understand the work before submission.</p>
   <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·

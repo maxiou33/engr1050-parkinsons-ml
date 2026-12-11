@@ -175,4 +175,4 @@ Study: Tsanas, A., Little, M. A., McSharry, P. E., & Ramig, L. O. (2010). *Accur
 
 [Official rubric](https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html): presentation 50 points and technical merit 50 points, graded through the three-page website. The rubric explicitly allows documented partial success.
 
-OpenAI Codex assisted in writing the code, explanations, website, guide, and verification. All reported results were computed by executing the notebook on the original UCI data. The student should review and understand the work before submission.
+ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including writing the code, explanations, website, guide, and verification. All reported results were computed by executing the notebook on the original UCI data. The student should review and understand the work before submission.

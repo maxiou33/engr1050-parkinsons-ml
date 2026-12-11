@@ -86,4 +86,4 @@ Study: Tsanas, A., Little, M. A., McSharry, P. E., & Ramig, L. O. (2010). *Accur
 
 Website structure adapted from the [course template](https://natrask.github.io/engr1050-project-template/). [Official rubric](https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html): three pages, presentation 50 points, technical merit 50 points. No oral presentation is required.
 
-**AI-use disclosure:** OpenAI Codex assisted with implementation, explanations, the website, study guide, and verification scripts. All data come from UCI; metrics and figures come from executing the notebook. The student should review and understand the work before submission.
+**AI-use disclosure:** ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, explanations, the website, study guide, and verification scripts. All data come from UCI; metrics and figures come from executing the notebook. The student should review and understand the work before submission.

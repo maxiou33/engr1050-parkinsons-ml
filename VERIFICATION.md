@@ -27,12 +27,18 @@ A local static HTTP server and headless Chromium were used to inspect all three 
 - Figures can be opened at full size, and the wide example table scrolls horizontally on small screens.
 - Original example text and media were removed.
 
-The UCI landing page, UCI dataset DOI, Creative Commons license, official rubric, and course template links returned HTTP 200. The study DOI resolved to IEEE document 5339170, whose endpoint returned HTTP 202. GitHub source links target the review branch so reviewers can read the code before a merge.
+The UCI landing page, UCI dataset DOI, Creative Commons license, official rubric, and course template links returned HTTP 200. The study DOI resolved to IEEE document 5339170, whose endpoint returned HTTP 202. GitHub source links now target `main` so they survive deletion of the development branch. Their paths are checked against the files included in this pull request; the new files will be available at those URLs after merge.
 
 `git diff --check` and Python compilation of the helper scripts passed.
+
+## Final review update
+
+After updating the links and disclosures, the numerical audit, local-link checks, desktop/mobile browser checks, Python compilation, and `git diff --check` were rerun successfully. All website GitHub file links use `main` and point to tracked files included in this pull request. Disclosures credit ChatGPT for project planning and Codex for implementation throughout the website, generator, notebook, README, and study guide.
+
+No models were retrained. Compared with the reviewed implementation, the original data, result files, and figures are byte-for-byte unchanged. Notebook code cells, saved outputs, execution counts, and metadata are unchanged; only the Markdown disclosure was edited.
 
 ## Scope of verification
 
 These checks establish that the notebook ran, saved outputs match the original data, and the static site works locally. They do not establish clinical usefulness. The mean baseline had the best held-out performance; the network's negative R² is reported honestly.
 
-Main has not been merged and GitHub Pages has not been redeployed by this work. The published Pages site must be checked after approval and deployment before the course submission. The review-branch source links should be retained or updated to `main` before deleting that branch.
+Main has not been merged and GitHub Pages has not been redeployed by this work. The published Pages site must be checked after approval and deployment before the course submission. The source links already use `main` and do not depend on retaining the development branch.
