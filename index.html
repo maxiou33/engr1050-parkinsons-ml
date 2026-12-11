@@ -3,24 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover</title>
+  <meta name="description" content="ENGR 1050: predicting motor UPDRS from 16 voice features, with reproducible patient-separated results.">
+  <title>Overview | Parkinson's voice study</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
-
-<h1>Team Hover</h1>
-
-<p>We put a small fan on the end of a pivoting arm and programmed a Raspberry Pi Pico to hold the arm at an angle we choose.</p>
-
-<ul>
-  <li><b>Goal:</b> make the arm lift itself to 45 degrees and hover there.</li>
-  <li><b>What we achieved:</b> the arm lifts itself and hovers a few degrees below 45 degrees.</li>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html">VOICE / MOTOR</a><nav aria-label="Main navigation"><a href="index.html" aria-current="page">01 Overview</a> <a href="components.html">02 Components</a> <a href="demo.html">03 Final demo</a></nav></header>
+<main id="main"><p class="eyebrow">ENGR 1050 / Final project / 01</p>
+<h1>Predicting Parkinson's Motor Symptom Severity Using Voice Measurements and Machine Learning</h1>
+<p class="lede">Can a voice measurement help estimate motor symptoms in a person the model has never seen?</p>
+<ul class="goals">
+  <li><strong>Goal.</strong> Use 16 acoustic voice features to predict <code>motor_UPDRS</code>, comparing a mean baseline,
+  linear regression, and a small PyTorch neural network on patients held out from training.</li>
+  <li><strong>Achievement.</strong> Verified 5,875 recordings from 42 patients, ran the complete notebook,
+  and evaluated all three models. The mean baseline had the lowest test MAE (6.907 points).
+  The network's MAE was 7.600 and R² was -0.589; the learned models did not beat the baseline on this split.</li>
 </ul>
+<div class="facts" aria-label="Experiment at a glance">
+  <p><strong>42</strong><span>patients</span></p><p><strong>16</strong><span>voice features</span></p>
+  <p><strong>33 / 9</strong><span>train / test patients</span></p><p><strong>100</strong><span>training epochs</span></p>
+</div>
+<h2>The result, including its limits</h2>
+<p>Predicting severity for unfamiliar patients proved difficult. This is a completed computational experiment with a
+limited predictive result. A higher motor UPDRS score means more severe motor symptoms; this project does not diagnose Parkinson's disease.</p>
+<figure><a href="figures/model_comparison.png" aria-label="Open full-size figure: Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network."><img src="figures/model_comparison.png" alt="Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Actual test results from the executed notebook. Lower errors and higher R² are better. The baseline wins on this split. <a href="figures/model_comparison.png">View full size</a>.</figcaption></figure>
+<p class="next"><a href="components.html">Explore the computational components →</a> <a href="demo.html">See real predictions →</a></p>
+</main>
 
-<!-- To add a photo, upload it to the media folder and put its name in src. -->
-<img src="media/rig.jpg" alt="The end of the arm, with a small motor and a red propeller." width="470">
+<footer>
+  <h2>Sources &amp; reproducibility</h2>
+  <p><a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/parkinsons_motor_severity.ipynb">Executed notebook &amp; source code</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/STUDY_GUIDE.md">Study guide</a> · <a href="results/summary.json">Run metadata</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml">GitHub repository</a></p>
+  <p><strong>Dataset:</strong> Tsanas, A. &amp; Little, M. (2009). <cite>Parkinsons Telemonitoring.</cite>
+  <a href="https://doi.org/10.24432/C5ZS3N">UCI dataset DOI</a> ·
+  <a href="https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring">UCI source</a> ·
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  Original files are preserved unchanged in the repository.</p>
+  <p><strong>Research:</strong> Tsanas et al. (2010). <cite>Accurate telemonitoring of Parkinson's disease progression by noninvasive speech tests.</cite>
+  IEEE Transactions on Biomedical Engineering, 57(4), 884–893.
+  <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
+  <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
+  study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
+  no observations or results were invented. The student should review and understand the work before submission.</p>
+  <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
+  Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
+</footer>
 
 </body>
 </html>

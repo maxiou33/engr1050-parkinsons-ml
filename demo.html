@@ -3,20 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Final demo</title>
+  <meta name="description" content="ENGR 1050: predicting motor UPDRS from 16 voice features, with reproducible patient-separated results.">
+  <title>Final prediction demo | Parkinson's voice study</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html">VOICE / MOTOR</a><nav aria-label="Main navigation"><a href="index.html">01 Overview</a> <a href="components.html">02 Components</a> <a href="demo.html" aria-current="page">03 Final demo</a></nav></header>
+<main id="main"><p class="eyebrow">ENGR 1050 / Final project / 03</p>
+<h1>A prediction for an unseen patient.</h1>
+<p class="lede">Input: 16 acoustic measurements. Output: an estimated motor UPDRS score. Evaluation: compare that estimate with the dataset's score.</p>
+<p>The complete notebook loads the data, separates patients, standardizes the inputs, fits three models, and evaluates predictions.
+The demo below displays <strong>saved predictions from that executed notebook</strong>. It does not record your voice or run a model in your browser.</p>
+<section class="demo-panel" aria-labelledby="example-title">
+<h2 id="example-title">Inspect a real held-out recording</h2>
+<p>We show the first row in source-file order for each test patient, without selecting examples by prediction quality.</p>
+<label for="patient-select">Choose a saved recording</label>
+<select id="patient-select"><option value="0">Patient 5 · source row 575</option><option value="1">Patient 9 · source row 1198</option><option value="2">Patient 14 · source row 1855</option><option value="3">Patient 20 · source row 2671</option><option value="4">Patient 26 · source row 3478</option><option value="5">Patient 27 · source row 3608</option><option value="6">Patient 30 · source row 4039</option><option value="7">Patient 31 · source row 4165</option><option value="8">Patient 40 · source row 5418</option></select>
+<div id="prediction-readout" class="facts" aria-live="polite"></div>
+<details><summary>View this recording's 16 acoustic inputs</summary><div id="feature-readout" class="table-wrap"></div></details>
+<noscript><p>The full example table below works without JavaScript.</p></noscript>
+<p class="small">Source rows are zero-based positions in the original data, excluding the header. All selected patients were held out from training.</p>
+</section>
+<p class="small">On a narrow screen, scroll the example table horizontally to see all three predictions and the network error.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Example predictions, horizontally scrollable"><table><caption>One real example per held-out patient · scores and errors in motor UPDRS points</caption>
+<thead><tr><th scope="col">Patient</th><th scope="col">Source row</th><th scope="col">Actual</th><th scope="col">Mean</th><th scope="col">Linear</th><th scope="col">Network</th><th scope="col">Network |error|</th></tr></thead>
+<tbody><tr><th scope="row">5</th><td>575</td>
+<td>31.000</td><td>21.646</td>
+<td>19.854</td><td>18.061</td><td>12.939</td></tr><tr><th scope="row">9</th><td>1198</td>
+<td>17.000</td><td>21.646</td>
+<td>19.562</td><td>18.026</td><td>1.026</td></tr><tr><th scope="row">14</th><td>1855</td>
+<td>6.565</td><td>21.646</td>
+<td>21.384</td><td>14.923</td><td>8.357</td></tr><tr><th scope="row">20</th><td>2671</td>
+<td>12.362</td><td>21.646</td>
+<td>18.808</td><td>17.860</td><td>5.498</td></tr><tr><th scope="row">26</th><td>3478</td>
+<td>25.264</td><td>21.646</td>
+<td>17.792</td><td>17.647</td><td>7.617</td></tr><tr><th scope="row">27</th><td>3608</td>
+<td>7.345</td><td>21.646</td>
+<td>18.161</td><td>18.926</td><td>11.581</td></tr><tr><th scope="row">30</th><td>4039</td>
+<td>32.535</td><td>21.646</td>
+<td>16.626</td><td>16.390</td><td>16.145</td></tr><tr><th scope="row">31</th><td>4165</td>
+<td>27.681</td><td>21.646</td>
+<td>37.040</td><td>46.085</td><td>18.404</td></tr><tr><th scope="row">40</th><td>5418</td>
+<td>15.255</td><td>21.646</td>
+<td>25.926</td><td>26.228</td><td>10.973</td></tr></tbody></table></div>
+<h2>How well did the models perform?</h2>
+<p>The table below uses <strong>every held-out recording</strong>, not just the nine examples. MAE is average absolute error;
+RMSE penalizes larger errors more. Both are in motor UPDRS points. R² compares squared error with predicting the test mean:
+1 is perfect, 0 matches that reference, and negative values are worse. Our baseline uses the training mean, so its R² is not exactly zero.</p>
+<div class="table-wrap"><table><caption>All 1,235 held-out recordings from 9 patients</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">R² ↑</th></tr></thead><tbody><tr><th scope="row">Mean baseline</th><td>6.907</td><td>7.815</td><td>-0.048</td></tr><tr><th scope="row">Linear regression</th><td>7.061</td><td>8.726</td><td>-0.306</td></tr><tr><th scope="row">Neural network</th><td>7.600</td><td>9.625</td><td>-0.589</td></tr></tbody></table></div>
+<aside class="finding"><h2>The baseline was strongest on this split.</h2>
+<p>The network's MAE was 7.600 points and its R² was -0.589. Lower training loss did not translate into better
+predictions for unseen patients. The learned models did not demonstrate an advantage over a constant prediction in this experiment.</p></aside>
+<figure><a href="figures/actual_vs_predicted.png" aria-label="Open full-size figure: All held-out actual and predicted motor scores; the learned models show substantial scatter away from the perfect-prediction diagonal."><img src="figures/actual_vs_predicted.png" alt="All held-out actual and predicted motor scores; the learned models show substantial scatter away from the perfect-prediction diagonal." loading="lazy"></a><figcaption>These are real model outputs. Large distances from the diagonal represent prediction errors. <a href="figures/actual_vs_predicted.png">View full size</a>.</figcaption></figure>
+<figure><a href="figures/model_comparison.png" aria-label="Open full-size figure: Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network."><img src="figures/model_comparison.png" alt="Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Actual test results from the executed notebook. Lower errors and higher R² are better. The baseline wins on this split. <a href="figures/model_comparison.png">View full size</a>.</figcaption></figure>
+<h2>What this result can—and cannot—tell us</h2>
+<ul>
+<li><strong>Small patient sample:</strong> there are 42 patients, only 9 in this test set, and one fixed random split. Results can change with other held-out patients.</li>
+<li><strong>Correlated observations:</strong> repeated recordings are not independent people. Metrics weight recordings equally, so patients with more recordings contribute more.
+<a href="results/per_patient_metrics.csv">Per-patient results</a> reveal how performance differs.</li>
+<li><strong>Interpolated targets:</strong> UCI describes the motor scores as linearly interpolated between clinical assessments, not a fresh assessment for each recording.</li>
+<li><strong>Limited scope:</strong> this is severity estimation within an early-stage Parkinson's cohort, not diagnosis, treatment advice, or proof that voice causes symptom changes.
+The model has no clinical validation, uncertainty intervals, or guaranteed score bounds.</li>
+<li><strong>Next step:</strong> evaluate patient-level cross-validation and a larger independent cohort. Future tuning should use separate validation patients and preserve a fresh final test set.</li>
+</ul>
+<p><a href="results/test_predictions.csv">Download every test prediction</a> · <a href="results/training_history.csv">Download the 100-epoch training history</a> ·
+<a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/parkinsons_motor_severity.ipynb">Inspect and rerun the complete notebook</a></p>
+</main>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
-
-<h1>Final demo</h1>
-
-<p>When the program starts, the Pico reads the arm's angle about 20 times a second and sets the fan's power in proportion to how far the arm is from 45 degrees. Success looks like the arm rising on its own and staying near 45 degrees with nobody touching it.</p>
-
-<!-- To add a video, upload the .mp4 to the media folder and put its name in src.
-     Or upload it to YouTube as Unlisted, click Share, then Embed, and paste that code here instead. -->
-<video src="media/final-demo.mp4" controls width="560"></video>
-
+<footer>
+  <h2>Sources &amp; reproducibility</h2>
+  <p><a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/parkinsons_motor_severity.ipynb">Executed notebook &amp; source code</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/STUDY_GUIDE.md">Study guide</a> · <a href="results/summary.json">Run metadata</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml">GitHub repository</a></p>
+  <p><strong>Dataset:</strong> Tsanas, A. &amp; Little, M. (2009). <cite>Parkinsons Telemonitoring.</cite>
+  <a href="https://doi.org/10.24432/C5ZS3N">UCI dataset DOI</a> ·
+  <a href="https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring">UCI source</a> ·
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  Original files are preserved unchanged in the repository.</p>
+  <p><strong>Research:</strong> Tsanas et al. (2010). <cite>Accurate telemonitoring of Parkinson's disease progression by noninvasive speech tests.</cite>
+  IEEE Transactions on Biomedical Engineering, 57(4), 884–893.
+  <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
+  <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
+  study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
+  no observations or results were invented. The student should review and understand the work before submission.</p>
+  <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
+  Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
+</footer>
+<script id="saved-examples" type="application/json">[{"patient": 5, "source_row": 575, "actual": 31.0, "predicted": 18.061479568481445, "error": 12.938520431518555, "features": {"Jitter(%)": 0.00601, "Jitter(Abs)": 5.686e-05, "Jitter:RAP": 0.00261, "Jitter:PPQ5": 0.00335, "Jitter:DDP": 0.00782, "Shimmer": 0.03827, "Shimmer(dB)": 0.336, "Shimmer:APQ3": 0.02123, "Shimmer:APQ5": 0.02405, "Shimmer:APQ11": 0.0278, "Shimmer:DDA": 0.06369, "NHR": 0.037903, "HNR": 16.656, "RPDE": 0.57854, "DFA": 0.67408, "PPE": 0.26463}}, {"patient": 9, "source_row": 1198, "actual": 17.0, "predicted": 18.026193618774414, "error": 1.026193618774414, "features": {"Jitter(%)": 0.00821, "Jitter(Abs)": 7.846e-05, "Jitter:RAP": 0.00395, "Jitter:PPQ5": 0.00479, "Jitter:DDP": 0.01186, "Shimmer": 0.03119, "Shimmer(dB)": 0.31, "Shimmer:APQ3": 0.01388, "Shimmer:APQ5": 0.01709, "Shimmer:APQ11": 0.02775, "Shimmer:DDA": 0.04163, "NHR": 0.028974, "HNR": 19.347, "RPDE": 0.69439, "DFA": 0.75761, "PPE": 0.32504}}, {"patient": 14, "source_row": 1855, "actual": 6.5651, "predicted": 14.922526359558105, "error": 8.357426359558104, "features": {"Jitter(%)": 0.003, "Jitter(Abs)": 1.617e-05, "Jitter:RAP": 0.00155, "Jitter:PPQ5": 0.00174, "Jitter:DDP": 0.00464, "Shimmer": 0.01596, "Shimmer(dB)": 0.137, "Shimmer:APQ3": 0.00842, "Shimmer:APQ5": 0.00977, "Shimmer:APQ11": 0.013, "Shimmer:DDA": 0.02527, "NHR": 0.005398, "HNR": 24.135, "RPDE": 0.40943, "DFA": 0.66065, "PPE": 0.17793}}, {"patient": 20, "source_row": 2671, "actual": 12.362, "predicted": 17.860029220581055, "error": 5.498029220581055, "features": {"Jitter(%)": 0.0084, "Jitter(Abs)": 6.591e-05, "Jitter:RAP": 0.0048, "Jitter:PPQ5": 0.00456, "Jitter:DDP": 0.01439, "Shimmer": 0.03326, "Shimmer(dB)": 0.288, "Shimmer:APQ3": 0.01838, "Shimmer:APQ5": 0.0188, "Shimmer:APQ11": 0.02271, "Shimmer:DDA": 0.05513, "NHR": 0.021676, "HNR": 20.833, "RPDE": 0.46495, "DFA": 0.78194, "PPE": 0.25773}}, {"patient": 26, "source_row": 3478, "actual": 25.264, "predicted": 17.64686393737793, "error": 7.61713606262207, "features": {"Jitter(%)": 0.01518, "Jitter(Abs)": 0.00014533, "Jitter:RAP": 0.00902, "Jitter:PPQ5": 0.0067, "Jitter:DDP": 0.02706, "Shimmer": 0.0511, "Shimmer(dB)": 0.455, "Shimmer:APQ3": 0.02901, "Shimmer:APQ5": 0.02493, "Shimmer:APQ11": 0.02835, "Shimmer:DDA": 0.08702, "NHR": 0.068746, "HNR": 15.701, "RPDE": 0.74822, "DFA": 0.72752, "PPE": 0.33664}}, {"patient": 27, "source_row": 3608, "actual": 7.3449, "predicted": 18.92556381225586, "error": 11.58066381225586, "features": {"Jitter(%)": 0.00522, "Jitter(Abs)": 2.868e-05, "Jitter:RAP": 0.0025, "Jitter:PPQ5": 0.00273, "Jitter:DDP": 0.00749, "Shimmer": 0.03749, "Shimmer(dB)": 0.354, "Shimmer:APQ3": 0.01971, "Shimmer:APQ5": 0.02316, "Shimmer:APQ11": 0.02795, "Shimmer:DDA": 0.05913, "NHR": 0.011762, "HNR": 26.466, "RPDE": 0.46871, "DFA": 0.76135, "PPE": 0.20284}}, {"patient": 30, "source_row": 4039, "actual": 32.535, "predicted": 16.390031814575195, "error": 16.1449681854248, "features": {"Jitter(%)": 0.00516, "Jitter(Abs)": 5.211e-05, "Jitter:RAP": 0.00224, "Jitter:PPQ5": 0.00271, "Jitter:DDP": 0.00671, "Shimmer": 0.02862, "Shimmer(dB)": 0.246, "Shimmer:APQ3": 0.01212, "Shimmer:APQ5": 0.01713, "Shimmer:APQ11": 0.02806, "Shimmer:DDA": 0.03635, "NHR": 0.016375, "HNR": 21.42, "RPDE": 0.44169, "DFA": 0.78905, "PPE": 0.18593}}, {"patient": 31, "source_row": 4165, "actual": 27.681, "predicted": 46.0848388671875, "error": 18.4038388671875, "features": {"Jitter(%)": 0.01548, "Jitter(Abs)": 0.00011013, "Jitter:RAP": 0.00553, "Jitter:PPQ5": 0.00742, "Jitter:DDP": 0.0166, "Shimmer": 0.09544, "Shimmer(dB)": 0.877, "Shimmer:APQ3": 0.02888, "Shimmer:APQ5": 0.05604, "Shimmer:APQ11": 0.15153, "Shimmer:DDA": 0.08663, "NHR": 0.058377, "HNR": 14.439, "RPDE": 0.70229, "DFA": 0.78565, "PPE": 0.46737}}, {"patient": 40, "source_row": 5418, "actual": 15.255, "predicted": 26.228368759155273, "error": 10.973368759155273, "features": {"Jitter(%)": 0.01258, "Jitter(Abs)": 8.092e-05, "Jitter:RAP": 0.00762, "Jitter:PPQ5": 0.00721, "Jitter:DDP": 0.02287, "Shimmer": 0.04438, "Shimmer(dB)": 0.398, "Shimmer:APQ3": 0.02335, "Shimmer:APQ5": 0.02953, "Shimmer:APQ11": 0.03364, "Shimmer:DDA": 0.07006, "NHR": 0.06479, "HNR": 15.274, "RPDE": 0.63578, "DFA": 0.6844, "PPE": 0.34514}}]</script>
+<script src="demo.js" defer></script>
 </body>
 </html>
