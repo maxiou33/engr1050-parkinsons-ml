@@ -29,6 +29,11 @@ section { margin-bottom: 50px; }
 .step { display: inline-block; color: var(--teal); font-size: .85rem; vertical-align: middle; margin-right: 12px; border: 1px solid var(--line); padding: 7px 9px; border-radius: 50%; }
 code { font-family: ui-monospace, monospace; font-size: .9em; overflow-wrap: anywhere; }
 .formula { padding: 18px 22px; background: #eaf3f0; border-left: 3px solid var(--teal); }
+.equation { margin: 24px 0; padding: 20px 24px; background: #eaf3f0; border-left: 3px solid var(--teal); }
+.equation h3 { margin: 0 0 18px; font-size: 1.08rem; }
+.equation math { font-size: 1.3rem; margin: 20px 0; }
+.equation p { font-size: .95rem; }
+.course-connection { padding-top: 12px; border-top: 1px solid #b1cfcc; }
 .table-wrap { width: 100%; overflow-x: auto; margin: 20px 0; }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; font-variant-numeric: tabular-nums; }
 caption { text-align: left; color: var(--muted); font-size: .85rem; margin-bottom: 10px; }
