@@ -1,46 +1,89 @@
-# ENGR 1050 final project template
+# Predicting Parkinson's Motor Symptom Severity Using Voice Measurements and Machine Learning
 
-A three-page project website you can copy, fill in, and publish for free with GitHub Pages. The pages match the [final project rubric](https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html):
+ENGR 1050 final project: a reproducible regression experiment and the professor's three-page static website. The executed notebook uses the original UCI Parkinson's Telemonitoring data: **5,875 recordings, 42 patients, and 16 acoustic inputs**.
 
-| Page | File | What goes on it |
-|---|---|---|
-| 1. Overview | `index.html` | Two bullets: your goal and what you achieved |
-| 2. Components | `components.html` | Each component: what it is, plus photos or video of it working |
-| 3. Final demo | `demo.html` | What the final demo should do, plus video of it doing it |
+## Read the project
 
-**See the example:** <https://natrask.github.io/engr1050-project-template/>
+- [Overview](index.html): exactly two main bullets covering the goal and achievement.
+- [Computational components](components.html): data, patient split, scaling, models, training, and evaluation with figures.
+- [Final demo](demo.html): actual held-out predictions, metrics, and limitations.
+- [Executed notebook](parkinsons_motor_severity.ipynb): complete code, explanations, and saved outputs.
+- [Study guide](STUDY_GUIDE.md): beginner-friendly explanation of the methods and Python.
 
-The example is "Team Hover", built from the helicopter labs in class. Replace its content with yours.
+The review branch contains the completed changes. Main is not merged or deployed by this work. GitHub Pages must publish the approved root directory to show the final site. The intended Pages address is [maxiou33.github.io/engr1050-parkinsons-ml/](https://maxiou33.github.io/engr1050-parkinsons-ml/); until approved changes are deployed, it may show the original template or be unavailable. Do not submit that address until its contents have been checked.
 
-## Make your own copy (about 5 minutes)
+## Actual result
 
-One person in your group does this.
+Patient-separated 80/20 split, seed 42: **33 training patients / 4,640 recordings** and **9 test patients / 1,235 recordings**. Twenty percent of 42 rounds up to 9; the row proportions are not forced to 80/20. Features use training-only means and standard deviations. Models use no demographic or clinical-score predictors.
 
-1. At the top of this page, click **Use this template** → **Create a new repository**.
-2. **Owner:** your own GitHub username. **Repository name:** something short with no spaces, like `engr1050-final-project`. Choose **Public**, then click **Create repository**.
-3. In your new repository, go to **Settings** → **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, set **Branch** to `main` and `/ (root)`, and click **Save**.
-4. Wait a minute or two, then refresh the Pages settings. A box appears saying **Your site is live at** followed by your address, for example `https://yourname.github.io/engr1050-final-project/`.
-5. Go to **Settings** → **Collaborators** → **Add people** and add your teammates so they can edit too.
+| Model | MAE (points) | RMSE (points) | R² |
+|---|---:|---:|---:|
+| Mean baseline | 6.907 | 7.815 | -0.048 |
+| Linear regression | 7.061 | 8.726 | -0.306 |
+| PyTorch neural network | 7.600 | 9.625 | -0.589 |
 
-## How to edit
+The baseline performed best on this held-out set. The network is 16 → 32 → 16 → 1 with hidden ReLU activations, MSE loss, Adam (learning rate 0.001), batches of 128, and exactly 100 epochs. Its lower training loss did not translate into better performance for unfamiliar patients. These are genuine computed results, not selected or fabricated scores.
 
-Each page is a short HTML file. Open one on GitHub and click the pencil icon to edit it in your browser. Copy the pattern you need:
+This is an educational severity-estimation project, not a diagnostic or clinical tool. The dataset contains repeated recordings and interpolated motor scores. There is one split and only nine held-out patients. See the website and study guide for the full limitations.
 
-- **Text:** `<h2>` for a heading, `<p>` for a paragraph, `<ul>` and `<li>` for bullets.
-- **Photo:** upload it to `media/`, then add `<img src="media/yourphoto.jpg" alt="what the photo shows" width="400">`.
-- **Video:** upload an `.mp4` to `media/`, then add `<video src="media/yourvideo.mp4" controls width="560"></video>`. The browser upload takes files up to 25 MB, about a minute of phone video. For a longer video, upload it to YouTube as **Unlisted**, click **Share** → **Embed**, and paste that code into the page.
+## Run from a fresh Python environment
 
-`style.css` sets the font and the page width.
+Python 3.12 is recommended. In a terminal at the repository root:
 
-Want help from an AI model? Read the course guide [Using an LLM to adapt your project website](https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/llm_guide.html).
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jupyter lab
+```
 
-## Before you publish
+On Windows, activate with `.venv\Scripts\activate` instead. Open `parkinsons_motor_severity.ipynb`, choose **Restart Kernel and Run All**, and save the notebook. The code must run from the repository root. It is CPU-only and does not require a GPU, paid API, or backend.
 
-- **Your site is public.** Anyone on the internet can see it. If you'd like to stay anonymous, list your group name only, like the example does, and check your photos and videos for faces, names, and screens with personal information.
-- Open every page on a phone and on a laptop. Check that every photo loads, every video plays, and every link works.
-- Delete the example photos and video you aren't using from `media/`.
-- Submit the link to your **live site** (the `github.io` address), not the repository.
+For noninteractive execution, use:
 
-## Credits
+```sh
+python scripts/execute_notebook.py
+python scripts/build_website.py
+python scripts/verify_project.py
+```
 
-Example photos: ENGR 1050, University of Pennsylvania.
+The notebook recreates the figures and result files. The website builder reads them and writes the three HTML pages; it uses only the Python standard library. If you intentionally change the experiment, also update the explanatory results in this README and the study guide. Seed 42 and deterministic CPU operations make a run repeatable in the same environment; exact floating-point results may differ across package versions. The tested versions are recorded in `results/summary.json`.
+
+The original data are committed, so reruns can work offline. If `data/parkinsons_updrs.data` is missing, the notebook downloads the original UCI ZIP and verifies its SHA-256. Retrieval or fingerprint errors stop the run; there is no synthetic fallback.
+
+## Preview the three-page site
+
+```sh
+python -m http.server 3000
+```
+
+Open `http://localhost:3000/index.html` on the machine running the server. For a remote Cloud computer, use a configured service preview or SSH forwarding. Pages are static, and the demo's JavaScript only displays saved predictions. The example table also works with JavaScript disabled.
+
+After review and approval, merge the project branch and configure GitHub Pages to deploy `main` / root if it is not configured already. Check every page on the resulting public site in a private browser window before submitting the site URL. This implementation does not merge or change Pages settings automatically.
+
+## Evidence and provenance
+
+| Artifact | Contents |
+|---|---|
+| `results/summary.json` | Source URL, data hash, features, patient IDs, settings, actual metrics, software versions |
+| `results/test_predictions.csv` | Every held-out source row, actual score, and all three predictions |
+| `results/example_predictions.csv` | First source-file row for each held-out patient; no selection by error |
+| `results/metrics.csv` | Aggregate held-out MAE, RMSE, R² |
+| `results/per_patient_metrics.csv` | The same metrics separately for each held-out patient |
+| `results/split_assignments.csv` | Train/test membership for every source row |
+| `results/scaler_statistics.csv` | Each feature's training mean and standard deviation |
+| `results/training_history.csv` | End-of-epoch training MSE for all 100 epochs |
+
+`source_row` is zero-based and excludes the CSV header. No test data are used to fit the scaler, train weights, choose an epoch, or tune model settings. Aggregate metrics weight recordings equally, not patients equally.
+
+Original data SHA-256: `f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39`.
+
+## Citations and disclosure
+
+Dataset: Tsanas, A. & Little, M. (2009). *Parkinsons Telemonitoring* [Dataset]. UCI Machine Learning Repository. [Dataset DOI](https://doi.org/10.24432/C5ZS3N), [UCI source](https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original data and `.names` documentation are preserved unchanged. The original `.names` attribute count is stale; the actual file has 22 columns.
+
+Study: Tsanas, A., Little, M. A., McSharry, P. E., & Ramig, L. O. (2010). *Accurate telemonitoring of Parkinson's disease progression by noninvasive speech tests*. IEEE Transactions on Biomedical Engineering, 57(4), 884–893. [DOI: 10.1109/TBME.2009.2036000](https://doi.org/10.1109/TBME.2009.2036000).
+
+Website structure adapted from the [course template](https://natrask.github.io/engr1050-project-template/). [Official rubric](https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html): three pages, presentation 50 points, technical merit 50 points. No oral presentation is required.
+
+**AI-use disclosure:** OpenAI Codex assisted with implementation, explanations, the website, study guide, and verification scripts. All data come from UCI; metrics and figures come from executing the notebook. The student should review and understand the work before submission.

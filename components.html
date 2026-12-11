@@ -3,27 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Components</title>
+  <meta name="description" content="ENGR 1050: predicting motor UPDRS from 16 voice features, with reproducible patient-separated results.">
+  <title>Computational components | Parkinson's voice study</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html">VOICE / MOTOR</a><nav aria-label="Main navigation"><a href="index.html">01 Overview</a> <a href="components.html" aria-current="page">02 Components</a> <a href="demo.html">03 Final demo</a></nav></header>
+<main id="main"><p class="eyebrow">ENGR 1050 / Final project / 02</p>
+<h1>From recordings to a testable prediction.</h1>
+<p class="lede">Six computational components, with the evidence each one produces. The notebook contains every step in Python.</p>
+<section><h2><span class="step">01</span> Original data &amp; acoustic inputs</h2>
+<p>The UCI Parkinson's Telemonitoring dataset records people with early-stage Parkinson's disease over six months at home.
+Each row is one voice recording. We verified <strong>5,875 rows, 42 patients, 22 columns, and zero missing entries</strong>,
+and checked the original data file's SHA-256 fingerprint. The supplied file already contains extracted voice measurements;
+we do not process raw audio.</p>
+<div class="table-wrap"><table><caption>The 16 input features</caption><thead><tr><th scope="col">Meaning</th><th scope="col">Columns</th><th scope="col">Count</th></tr></thead><tbody><tr><th scope="row">Pitch variation</th><td>Jitter(%), Jitter(Abs), Jitter:RAP, Jitter:PPQ5, Jitter:DDP</td><td>5</td></tr><tr><th scope="row">Amplitude variation</th><td>Shimmer, Shimmer(dB), Shimmer:APQ3, Shimmer:APQ5, Shimmer:APQ11, Shimmer:DDA</td><td>6</td></tr><tr><th scope="row">Noise / tone</th><td>NHR, HNR</td><td>2</td></tr><tr><th scope="row">Complexity / pitch variation</th><td>RPDE, DFA, PPE</td><td>3</td></tr></tbody></table></div>
+<p>The target is <code>motor_UPDRS</code>. Patient ID, age, sex, test time, and <code>total_UPDRS</code> are excluded from model inputs.</p>
+<figure><a href="figures/exploration.png" aria-label="Open full-size figure: Motor UPDRS histogram and recording counts for all 42 patients."><img src="figures/exploration.png" alt="Motor UPDRS histogram and recording counts for all 42 patients." loading="lazy"></a><figcaption>The data contain repeated recordings and unequal numbers of recordings per person. <a href="figures/exploration.png">View full size</a>.</figcaption></figure>
+</section>
+<section><h2><span class="step">02</span> Separate patients before learning</h2>
+<p>An 80/20 group split with seed 42 gives <strong>33 training patients (4,640 recordings)</strong> and
+<strong>9 test patients (1,235 recordings)</strong>. Nine is 20% of 42 rounded up; row counts are not forced into an 80/20 ratio.
+An assertion checks that no patient appears in both sets. This tests generalization to unfamiliar people.</p>
+<figure><a href="figures/patient_split.png" aria-label="Open full-size figure: Recording counts colored by training or test patient assignment."><img src="figures/patient_split.png" alt="Recording counts colored by training or test patient assignment." loading="lazy"></a><figcaption>Every patient has one color: all of their recordings stay together. The split is saved in results/split_assignments.csv. <a href="figures/patient_split.png">View full size</a>.</figcaption></figure>
+</section>
+<section><h2><span class="step">03</span> Scale with training statistics</h2>
+<p><code>StandardScaler.fit_transform</code> learns each feature's mean and standard deviation from training rows only.
+<code>transform</code> applies those same numbers to test rows. The target stays in motor UPDRS points.</p>
+<p class="formula">Scaled input = (input − training mean) / training standard deviation</p>
+<figure><a href="figures/preprocessing.png" aria-label="Open full-size figure: Training and test jitter distributions before and after using the training scaler."><img src="figures/preprocessing.png" alt="Training and test jitter distributions before and after using the training scaler." loading="lazy"></a><figcaption>Example: Jitter(%). Training features become zero-mean and unit-standard-deviation; test features need not. Scaling does not remove outliers or guarantee a normal distribution. <a href="figures/preprocessing.png">View full size</a>.</figcaption></figure>
+</section>
+<section><h2><span class="step">04</span> Fit two simple references</h2>
+<p>The <strong>mean baseline</strong> predicts 21.646 for every recording, using only the training target mean.
+<strong>Linear regression</strong> learns a weighted sum of the 16 standardized inputs plus an intercept.
+Both are fitted using training data. Their held-out predictions below demonstrate their behavior.</p>
+<figure><a href="figures/actual_vs_predicted.png" aria-label="Open full-size figure: Actual versus predicted motor scores for the mean baseline, linear regression, and neural network."><img src="figures/actual_vs_predicted.png" alt="Actual versus predicted motor scores for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Each dot is a held-out recording; the dashed diagonal means perfect prediction. The baseline forms a horizontal line because it always predicts the same value. <a href="figures/actual_vs_predicted.png">View full size</a>.</figcaption></figure>
+</section>
+<section><h2><span class="step">05</span> Train a small neural network</h2>
+<p>PyTorch connects <strong>16 → 32 → 16 → 1</strong> units. ReLU follows each hidden layer; the output is a single unconstrained score.
+There are 1,089 trainable weights and biases.</p>
+<figure><a href="figures/architecture.png" aria-label="Open full-size figure: Network diagram: 16 inputs, 32 hidden neurons with ReLU, 16 hidden neurons with ReLU, one regression output."><img src="figures/architecture.png" alt="Network diagram: 16 inputs, 32 hidden neurons with ReLU, 16 hidden neurons with ReLU, one regression output." loading="lazy"></a><figcaption>A Linear layer computes weighted sums; ReLU sets negative hidden values to zero. These nonlinear steps let the network fit more complex patterns. <a href="figures/architecture.png">View full size</a>.</figcaption></figure>
+<p>Training uses <strong>MSE loss, Adam, learning rate 0.001, batches of 128, and exactly 100 epochs</strong>.
+Each batch clears gradients, predicts, calculates loss, backpropagates, and updates the weights. Settings were fixed in advance;
+there is no hyperparameter search or early stopping.</p>
+<figure><a href="figures/training_loss.png" aria-label="Open full-size figure: Training mean squared error across all 100 epochs."><img src="figures/training_loss.png" alt="Training mean squared error across all 100 epochs." loading="lazy"></a><figcaption>End-of-epoch training MSE fell from 522.528 to 43.463 points². This measures fit to training patients, not generalization. Test loss was not used to select an epoch. <a href="figures/training_loss.png">View full size</a>.</figcaption></figure>
+</section>
+<section><h2><span class="step">06</span> Evaluate &amp; preserve the evidence</h2>
+<p>After training, all models predict the same held-out recordings. We calculate MAE, RMSE, and R² and save every prediction,
+patient assignment, scaler statistic, and epoch loss. The website is built from those saved outputs.</p>
+<figure><a href="figures/model_comparison.png" aria-label="Open full-size figure: Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network."><img src="figures/model_comparison.png" alt="Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Actual test results from the executed notebook. Lower errors and higher R² are better. The baseline wins on this split. <a href="figures/model_comparison.png">View full size</a>.</figcaption></figure>
+<p><a href="results/metrics.csv">Download model metrics</a> · <a href="results/test_predictions.csv">All test predictions</a> ·
+<a href="results/per_patient_metrics.csv">Per-patient metrics</a> · <a href="results/scaler_statistics.csv">Training scaler</a></p>
+</section>
+<p class="next"><a href="demo.html">See the final prediction demonstration →</a></p>
+</main>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
-
-<h1>Components</h1>
-
-<h2>Potentiometer angle sensor</h2>
-
-<p>A potentiometer at the pivot measures the arm's angle. The Pico reads it on pin GP26 as a number from 0 to 65535. We recorded the reading with the arm at 0 and at 90 degrees, and convert between the two. To test it, we held the arm at -60, 0, and 60 degrees and checked the angle printed in Thonny.</p>
-
-<img src="media/pot-mount.jpg" alt="The stand clamped under a lab bench with the arm hanging free." width="300">
-<img src="media/pot-wire-signal.jpg" alt="A jumper from the potentiometer's center pin to GP26." width="300">
-
-<h2>Transistor switch</h2>
-
-<p>The motor needs more current than a Pico pin can supply, so a transistor switches it on and off for the Pico. We tested the transistor on an LED first: the LED blinks once a second, driven only through the transistor.</p>
-
-<img src="media/transistor-step3-led.jpg" alt="The transistor test circuit, with the LED between the emitter and the negative rail." width="400">
+<footer>
+  <h2>Sources &amp; reproducibility</h2>
+  <p><a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/codex/parkinsons-final-project/parkinsons_motor_severity.ipynb">Executed notebook &amp; source code</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/codex/parkinsons-final-project/STUDY_GUIDE.md">Study guide</a> · <a href="results/summary.json">Run metadata</a> ·
+  <a href="https://github.com/maxiou33/engr1050-parkinsons-ml">GitHub repository</a></p>
+  <p><strong>Dataset:</strong> Tsanas, A. &amp; Little, M. (2009). <cite>Parkinsons Telemonitoring.</cite>
+  <a href="https://doi.org/10.24432/C5ZS3N">UCI dataset DOI</a> ·
+  <a href="https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring">UCI source</a> ·
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  Original files are preserved unchanged in the repository.</p>
+  <p><strong>Research:</strong> Tsanas et al. (2010). <cite>Accurate telemonitoring of Parkinson's disease progression by noninvasive speech tests.</cite>
+  IEEE Transactions on Biomedical Engineering, 57(4), 884–893.
+  <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
+  <p><strong>AI-use disclosure:</strong> OpenAI Codex assisted with the notebook, code, website, explanations,
+  study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
+  no observations or results were invented. The student should review and understand the work before submission.</p>
+  <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
+  Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
+</footer>
 
 </body>
 </html>
