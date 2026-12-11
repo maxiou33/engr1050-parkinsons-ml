@@ -55,6 +55,16 @@ RMSE penalizes larger errors more. Both are in motor UPDRS points. R² compares 
 <aside class="finding"><h2>The baseline was strongest on this split.</h2>
 <p>The network's MAE was 7.600 points and its R² was -0.589. Lower training loss did not translate into better
 predictions for unseen patients. The learned models did not demonstrate an advantage over a constant prediction in this experiment.</p></aside>
+<section aria-labelledby="notebook-evidence-title">
+<h2 id="notebook-evidence-title">Inside the executed Python notebook</h2>
+<p>These screenshots were captured from an HTML rendering of the notebook's existing saved code and outputs.
+No cells were rerun and no values were changed for these images. The first shows the prediction and evaluation code with its metric table;
+the second shows the actual output table for the same nine examples used above.</p>
+<figure><a href="screenshots/notebook-prediction-metrics.png" aria-label="Open full-size notebook screenshot: Screenshot of executed notebook cell In 9, showing held-out neural-network predictions, metric calculations, and the actual three-model metric table."><img src="screenshots/notebook-prediction-metrics.png" alt="Screenshot of executed notebook cell In 9, showing held-out neural-network predictions, metric calculations, and the actual three-model metric table." loading="lazy"></a><figcaption>Notebook cell In [9]: the network predicts from X_test_scaled, then all three models are compared with y_test. The saved metric output reports the same errors and negative R² values shown above. <a href="screenshots/notebook-prediction-metrics.png">View full size</a>.</figcaption></figure>
+<figure><a href="screenshots/notebook-example-predictions.png" aria-label="Open full-size notebook screenshot: Screenshot of the saved notebook output listing the first recording for each of nine held-out patients, actual motor UPDRS, all model predictions, and network absolute errors."><img src="screenshots/notebook-example-predictions.png" alt="Screenshot of the saved notebook output listing the first recording for each of nine held-out patients, actual motor UPDRS, all model predictions, and network absolute errors." loading="lazy"></a><figcaption>First saved output of cell In [10]: nine real held-out examples, rounded to three decimals by the notebook. The unlabeled leftmost column is the original DataFrame index, also recorded as source_row. <a href="screenshots/notebook-example-predictions.png">View full size</a>.</figcaption></figure>
+<p><a href="https://github.com/maxiou33/engr1050-parkinsons-ml/blob/main/parkinsons_motor_severity.ipynb">Read the full executed notebook</a> ·
+<a href="screenshots/README.md">Screenshot provenance</a> · <a href="results/example_predictions.csv">Download these example predictions</a></p>
+</section>
 <figure><a href="figures/actual_vs_predicted.png" aria-label="Open full-size figure: All held-out actual and predicted motor scores; the learned models show substantial scatter away from the perfect-prediction diagonal."><img src="figures/actual_vs_predicted.png" alt="All held-out actual and predicted motor scores; the learned models show substantial scatter away from the perfect-prediction diagonal." loading="lazy"></a><figcaption>These are real model outputs. Large distances from the diagonal represent prediction errors. <a href="figures/actual_vs_predicted.png">View full size</a>.</figcaption></figure>
 <figure><a href="figures/model_comparison.png" aria-label="Open full-size figure: Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network."><img src="figures/model_comparison.png" alt="Held-out MAE, RMSE, and R squared for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Actual test results from the executed notebook. Lower errors and higher R² are better. The baseline wins on this split. <a href="figures/model_comparison.png">View full size</a>.</figcaption></figure>
 <h2>What this result can—and cannot—tell us</h2>
@@ -86,7 +96,7 @@ The model has no clinical validation, uncertainty intervals, or guaranteed score
   <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
   <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
   study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
-  no observations or results were invented. The student should review and understand the work before submission.</p>
+  no observations or results were invented.</p>
   <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
   Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
 </footer>

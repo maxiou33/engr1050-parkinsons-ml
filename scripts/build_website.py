@@ -27,6 +27,11 @@ def figure(name, alt, caption):
     return f'<figure><a href="figures/{name}.png" aria-label="Open full-size figure: {escape(alt, quote=True)}"><img src="figures/{name}.png" alt="{escape(alt, quote=True)}" loading="lazy"></a><figcaption>{caption} <a href="figures/{name}.png">View full size</a>.</figcaption></figure>'
 
 
+def notebook_screenshot(name, alt, caption):
+    path = f'screenshots/{name}.png'
+    return f'<figure><a href="{path}" aria-label="Open full-size notebook screenshot: {escape(alt, quote=True)}"><img src="{path}" alt="{escape(alt, quote=True)}" loading="lazy"></a><figcaption>{caption} <a href="{path}">View full size</a>.</figcaption></figure>'
+
+
 def metric_table():
     rows = ''.join(f'<tr><th scope="row">{m["Model"]}</th><td>{m["MAE"]:.3f}</td><td>{m["RMSE"]:.3f}</td><td>{m["R2"]:.3f}</td></tr>' for m in METRICS)
     return f'<div class="table-wrap"><table><caption>All {S["test_recordings"]:,} held-out recordings from {len(S["test_patients"])} patients</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE ↓</th><th scope="col">RMSE ↓</th><th scope="col">R² ↑</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -48,7 +53,7 @@ FOOTER = f'''
   <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
   <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
   study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
-  no observations or results were invented. The student should review and understand the work before submission.</p>
+  no observations or results were invented.</p>
   <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
   Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
 </footer>'''
@@ -94,6 +99,13 @@ page('index.html', 'Overview', '01', f'''
   <p><strong>42</strong><span>patients</span></p><p><strong>16</strong><span>voice features</span></p>
   <p><strong>33 / 9</strong><span>train / test patients</span></p><p><strong>100</strong><span>training epochs</span></p>
 </div>
+<h2>Why study the voice?</h2>
+<p>Motor UPDRS is the motor-examination score of the Unified Parkinson's Disease Rating Scale: clinicians use it to assess
+movement symptoms, with higher scores indicating greater severity. Parkinson's disease can also affect the control of muscles
+used for speech, producing a softer voice, reduced pitch variation, or less clear speech. Because voice can be recorded at home,
+acoustic measurements could help researchers study symptom changes between clinic visits. This motivates
+<a href="https://doi.org/10.1109/TBME.2009.2036000">research into remote monitoring</a>; it does not make a voice prediction a substitute
+for a clinical examination. Our held-out results below show the limits of this particular approach.</p>
 <h2>The result, including its limits</h2>
 <p>Predicting severity for unfamiliar patients proved difficult. This is a completed computational experiment with a
 limited predictive result. A higher motor UPDRS score means more severe motor symptoms; this project does not diagnose Parkinson's disease.</p>
@@ -135,15 +147,54 @@ An assertion checks that no patient appears in both sets. This tests generalizat
 <p>The <strong>mean baseline</strong> predicts {S['baseline_prediction']:.3f} for every recording, using only the training target mean.
 <strong>Linear regression</strong> learns a weighted sum of the 16 standardized inputs plus an intercept.
 Both are fitted using training data. Their held-out predictions below demonstrate their behavior.</p>
+<div class="equation" aria-labelledby="linear-equation-title">
+<h3 id="linear-equation-title">Linear regression: a weighted sum</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="y hat equals b plus the sum from j equals 1 to 16 of w j times x j">
+  <mrow><mover><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>b</mi><mo>+</mo>
+  <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>16</mn></munderover>
+  <msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow>
+</math>
+<p>Here, <var>x</var><sub>j</sub> is one standardized voice feature, <var>w</var><sub>j</sub> is its learned weight,
+<var>b</var> is the intercept, and ŷ is the predicted motor score. Fitting chooses the weights and intercept that minimize
+the training squared errors.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> the NumPy and linear-systems ideas in Lecture 12 turn a list of
+measurements into a vector and this sum into a dot product. Fitting the coefficients is an optimization problem, connecting to Lecture 22.</p>
+</div>
 {figure('actual_vs_predicted', 'Actual versus predicted motor scores for the mean baseline, linear regression, and neural network.', 'Each dot is a held-out recording; the dashed diagonal means perfect prediction. The baseline forms a horizontal line because it always predicts the same value.')}
 </section>
 <section><h2><span class="step">05</span> Train a small neural network</h2>
 <p>PyTorch connects <strong>16 → 32 → 16 → 1</strong> units. ReLU follows each hidden layer; the output is a single unconstrained score.
 There are {S['parameters']:,} trainable weights and biases.</p>
+<div class="equation" aria-labelledby="relu-equation-title">
+<h3 id="relu-equation-title">ReLU: a nonlinear function</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="ReLU of z equals the maximum of zero and z">
+  <mrow><mi mathvariant="normal">ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo>
+  <mi mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo></mrow>
+</math>
+<p><var>z</var> is a hidden neuron's weighted sum plus its bias. ReLU returns zero for a negative input and returns the input
+otherwise. Applying it between linear layers lets the network represent nonlinear relationships. The final output layer stays linear.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> ReLU is a function with an if/else rule, linking the control-flow
+and function concepts in Lectures 2 and 4 to the layered models introduced in Lecture 24 on deep learning.</p>
+</div>
 {figure('architecture', 'Network diagram: 16 inputs, 32 hidden neurons with ReLU, 16 hidden neurons with ReLU, one regression output.', 'A Linear layer computes weighted sums; ReLU sets negative hidden values to zero. These nonlinear steps let the network fit more complex patterns.')}
 <p>Training uses <strong>MSE loss, Adam, learning rate 0.001, batches of 128, and exactly 100 epochs</strong>.
 Each batch clears gradients, predicts, calculates loss, backpropagates, and updates the weights. Settings were fixed in advance;
 there is no hyperparameter search or early stopping.</p>
+<div class="equation" aria-labelledby="mse-equation-title">
+<h3 id="mse-equation-title">Mean squared error: the quantity training minimizes</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="MSE equals one over n times the sum from i equals 1 to n of the squared difference between y hat i and y i">
+  <mrow><mi mathvariant="normal">MSE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac>
+  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+  <msup><mrow><mo>(</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo>
+  <msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow>
+</math>
+<p><var>y</var><sub>i</sub> is the actual score, ŷ<sub>i</sub> is the prediction, and <var>n</var> is the number of recordings
+being averaged. During each update, <var>n</var> is the batch size (up to 128); the epoch-loss plot averages over all training recordings.
+Squared errors have units of points² and give larger mistakes more influence.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> Lectures 22–23 cover optimization, automatic differentiation,
+and gradient descent. <code>loss.backward()</code> computes gradients of this loss, and Adam uses those gradients to update the weights
+inside the training loop. The <a href="https://natrask.github.io/engr1050-fall2026/">course schedule</a> lists these topics.</p>
+</div>
 {figure('training_loss', 'Training mean squared error across all 100 epochs.', f'End-of-epoch training MSE fell from {S["initial_training_mse"]:.3f} to {S["final_training_mse"]:.3f} points². This measures fit to training patients, not generalization. Test loss was not used to select an epoch.')}
 </section>
 <section><h2><span class="step">06</span> Evaluate &amp; preserve the evidence</h2>
@@ -195,6 +246,16 @@ RMSE penalizes larger errors more. Both are in motor UPDRS points. R² compares 
 <aside class="finding"><h2>The baseline was strongest on this split.</h2>
 <p>The network's MAE was {NN['MAE']:.3f} points and its R² was {NN['R2']:.3f}. Lower training loss did not translate into better
 predictions for unseen patients. The learned models did not demonstrate an advantage over a constant prediction in this experiment.</p></aside>
+<section aria-labelledby="notebook-evidence-title">
+<h2 id="notebook-evidence-title">Inside the executed Python notebook</h2>
+<p>These screenshots were captured from an HTML rendering of the notebook's existing saved code and outputs.
+No cells were rerun and no values were changed for these images. The first shows the prediction and evaluation code with its metric table;
+the second shows the actual output table for the same nine examples used above.</p>
+{notebook_screenshot('notebook-prediction-metrics', 'Screenshot of executed notebook cell In 9, showing held-out neural-network predictions, metric calculations, and the actual three-model metric table.', 'Notebook cell In [9]: the network predicts from X_test_scaled, then all three models are compared with y_test. The saved metric output reports the same errors and negative R² values shown above.')}
+{notebook_screenshot('notebook-example-predictions', 'Screenshot of the saved notebook output listing the first recording for each of nine held-out patients, actual motor UPDRS, all model predictions, and network absolute errors.', 'First saved output of cell In [10]: nine real held-out examples, rounded to three decimals by the notebook. The unlabeled leftmost column is the original DataFrame index, also recorded as source_row.')}
+<p><a href="{SOURCE}parkinsons_motor_severity.ipynb">Read the full executed notebook</a> ·
+<a href="screenshots/README.md">Screenshot provenance</a> · <a href="results/example_predictions.csv">Download these example predictions</a></p>
+</section>
 {figure('actual_vs_predicted', 'All held-out actual and predicted motor scores; the learned models show substantial scatter away from the perfect-prediction diagonal.', 'These are real model outputs. Large distances from the diagonal represent prediction errors.')}
 {comparison}
 <h2>What this result can—and cannot—tell us</h2>

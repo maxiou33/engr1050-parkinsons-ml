@@ -1,6 +1,6 @@
 # Verification record
 
-The completed review branch was checked using the original UCI data and the installed Python environment recorded in `results/summary.json`.
+The project was checked using the original UCI data and the installed Python environment recorded in `results/summary.json`. The original implementation and subsequent refinements are documented below.
 
 ## Executed computation
 
@@ -27,11 +27,11 @@ A local static HTTP server and headless Chromium were used to inspect all three 
 - Figures can be opened at full size, and the wide example table scrolls horizontally on small screens.
 - Original example text and media were removed.
 
-The UCI landing page, UCI dataset DOI, Creative Commons license, official rubric, and course template links returned HTTP 200. The study DOI resolved to IEEE document 5339170, whose endpoint returned HTTP 202. GitHub source links now target `main` so they survive deletion of the development branch. Their paths are checked against the files included in this pull request; the new files will be available at those URLs after merge.
+The UCI landing page, UCI dataset DOI, Creative Commons license, official rubric, and course template links returned HTTP 200. The study DOI resolved to IEEE document 5339170, whose endpoint returned HTTP 202. GitHub source links now target `main` so they survive deletion of the development branch. The notebook and study-guide URLs on `main` returned HTTP 200 during the submission-refinement checks.
 
 `git diff --check` and Python compilation of the helper scripts passed.
 
-## Final review update
+## Previous link and disclosure review
 
 After updating the links and disclosures, the numerical audit, local-link checks, desktop/mobile browser checks, Python compilation, and `git diff --check` were rerun successfully. All website GitHub file links use `main` and point to tracked files included in this pull request. Disclosures credit ChatGPT for project planning and Codex for implementation throughout the website, generator, notebook, README, and study guide.
 
@@ -41,4 +41,21 @@ No models were retrained. Compared with the reviewed implementation, the origina
 
 These checks establish that the notebook ran, saved outputs match the original data, and the static site works locally. They do not establish clinical usefulness. The mean baseline had the best held-out performance; the network's negative R² is reported honestly.
 
-Main has not been merged and GitHub Pages has not been redeployed by this work. The published Pages site must be checked after approval and deployment before the course submission. The source links already use `main` and do not depend on retaining the development branch.
+The original project was merged into `main` through PR #1. The submission refinements described below are on a separate branch and have not been merged or deployed by this work. The published Pages site must be checked after approval and deployment before the course submission. Source links use `main` and do not depend on retaining a development branch.
+
+
+## Submission refinements
+
+Started from main commit `0578ced` (the merge of PR #1). Added biological motivation, native MathML equations for linear regression, ReLU, and MSE, and explanations tied to the verified ENGR 1050 lecture topics. Removed the public footer's instructional sentence while retaining the ChatGPT/Codex disclosure.
+
+Two genuine screenshots were captured from an HTML export of the existing executed notebook. The export only renders saved cells and outputs; it does not execute Python cells. Screenshot regions, cell IDs, source commit, and notebook fingerprint are documented in [screenshots/README.md](screenshots/README.md).
+
+Final checks passed:
+
+- Existing numerical audit: saved metrics independently recomputed, data fingerprint and patient split verified, and training-only scaler statistics checked.
+- Headless Chromium at 1440px and 390px: all three pages, all figures and notebook screenshots, three rendered equations, all nine interactive examples and their 16 inputs, and no page-level overflow or JavaScript errors.
+- Clicked all three navigation links and checked 20 local link targets over HTTP. All eight result downloads matched their on-disk files byte-for-byte.
+- Verified the example and metric tables remain available with JavaScript disabled, and retained both AI credits while removing the public footer instruction.
+- External source, course, dataset, license, template, notebook, and study-guide links returned HTTP 200. The research DOI resolves to IEEE document 5339170 (HTTP 202).
+- Python helper compilation and `git diff --check` passed.
+- Compared against main: the complete notebook, dataset, existing figures, result files, requirements, and interactive demo logic are unchanged. No model was retrained; architecture, methodology, and all numerical results are preserved.

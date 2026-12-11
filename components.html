@@ -38,15 +38,54 @@ An assertion checks that no patient appears in both sets. This tests generalizat
 <p>The <strong>mean baseline</strong> predicts 21.646 for every recording, using only the training target mean.
 <strong>Linear regression</strong> learns a weighted sum of the 16 standardized inputs plus an intercept.
 Both are fitted using training data. Their held-out predictions below demonstrate their behavior.</p>
+<div class="equation" aria-labelledby="linear-equation-title">
+<h3 id="linear-equation-title">Linear regression: a weighted sum</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="y hat equals b plus the sum from j equals 1 to 16 of w j times x j">
+  <mrow><mover><mi>y</mi><mo>^</mo></mover><mo>=</mo><mi>b</mi><mo>+</mo>
+  <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>16</mn></munderover>
+  <msub><mi>w</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow>
+</math>
+<p>Here, <var>x</var><sub>j</sub> is one standardized voice feature, <var>w</var><sub>j</sub> is its learned weight,
+<var>b</var> is the intercept, and ŷ is the predicted motor score. Fitting chooses the weights and intercept that minimize
+the training squared errors.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> the NumPy and linear-systems ideas in Lecture 12 turn a list of
+measurements into a vector and this sum into a dot product. Fitting the coefficients is an optimization problem, connecting to Lecture 22.</p>
+</div>
 <figure><a href="figures/actual_vs_predicted.png" aria-label="Open full-size figure: Actual versus predicted motor scores for the mean baseline, linear regression, and neural network."><img src="figures/actual_vs_predicted.png" alt="Actual versus predicted motor scores for the mean baseline, linear regression, and neural network." loading="lazy"></a><figcaption>Each dot is a held-out recording; the dashed diagonal means perfect prediction. The baseline forms a horizontal line because it always predicts the same value. <a href="figures/actual_vs_predicted.png">View full size</a>.</figcaption></figure>
 </section>
 <section><h2><span class="step">05</span> Train a small neural network</h2>
 <p>PyTorch connects <strong>16 → 32 → 16 → 1</strong> units. ReLU follows each hidden layer; the output is a single unconstrained score.
 There are 1,089 trainable weights and biases.</p>
+<div class="equation" aria-labelledby="relu-equation-title">
+<h3 id="relu-equation-title">ReLU: a nonlinear function</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="ReLU of z equals the maximum of zero and z">
+  <mrow><mi mathvariant="normal">ReLU</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo>
+  <mi mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo></mrow>
+</math>
+<p><var>z</var> is a hidden neuron's weighted sum plus its bias. ReLU returns zero for a negative input and returns the input
+otherwise. Applying it between linear layers lets the network represent nonlinear relationships. The final output layer stays linear.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> ReLU is a function with an if/else rule, linking the control-flow
+and function concepts in Lectures 2 and 4 to the layered models introduced in Lecture 24 on deep learning.</p>
+</div>
 <figure><a href="figures/architecture.png" aria-label="Open full-size figure: Network diagram: 16 inputs, 32 hidden neurons with ReLU, 16 hidden neurons with ReLU, one regression output."><img src="figures/architecture.png" alt="Network diagram: 16 inputs, 32 hidden neurons with ReLU, 16 hidden neurons with ReLU, one regression output." loading="lazy"></a><figcaption>A Linear layer computes weighted sums; ReLU sets negative hidden values to zero. These nonlinear steps let the network fit more complex patterns. <a href="figures/architecture.png">View full size</a>.</figcaption></figure>
 <p>Training uses <strong>MSE loss, Adam, learning rate 0.001, batches of 128, and exactly 100 epochs</strong>.
 Each batch clears gradients, predicts, calculates loss, backpropagates, and updates the weights. Settings were fixed in advance;
 there is no hyperparameter search or early stopping.</p>
+<div class="equation" aria-labelledby="mse-equation-title">
+<h3 id="mse-equation-title">Mean squared error: the quantity training minimizes</h3>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="MSE equals one over n times the sum from i equals 1 to n of the squared difference between y hat i and y i">
+  <mrow><mi mathvariant="normal">MSE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac>
+  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+  <msup><mrow><mo>(</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo>
+  <msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow>
+</math>
+<p><var>y</var><sub>i</sub> is the actual score, ŷ<sub>i</sub> is the prediction, and <var>n</var> is the number of recordings
+being averaged. During each update, <var>n</var> is the batch size (up to 128); the epoch-loss plot averages over all training recordings.
+Squared errors have units of points² and give larger mistakes more influence.</p>
+<p class="course-connection"><strong>ENGR 1050 connection:</strong> Lectures 22–23 cover optimization, automatic differentiation,
+and gradient descent. <code>loss.backward()</code> computes gradients of this loss, and Adam uses those gradients to update the weights
+inside the training loop. The <a href="https://natrask.github.io/engr1050-fall2026/">course schedule</a> lists these topics.</p>
+</div>
 <figure><a href="figures/training_loss.png" aria-label="Open full-size figure: Training mean squared error across all 100 epochs."><img src="figures/training_loss.png" alt="Training mean squared error across all 100 epochs." loading="lazy"></a><figcaption>End-of-epoch training MSE fell from 522.528 to 43.463 points². This measures fit to training patients, not generalization. Test loss was not used to select an epoch. <a href="figures/training_loss.png">View full size</a>.</figcaption></figure>
 </section>
 <section><h2><span class="step">06</span> Evaluate &amp; preserve the evidence</h2>
@@ -74,7 +113,7 @@ patient assignment, scaler statistic, and epoch loss. The website is built from 
   <a href="https://doi.org/10.1109/TBME.2009.2036000">Paper DOI</a>.</p>
   <p><strong>AI-use disclosure:</strong> ChatGPT assisted with project planning. OpenAI Codex assisted with implementation, including the notebook, code, website, explanations,
   study guide, and verification. All reported metrics and plots come from executing the notebook on the original UCI data;
-  no observations or results were invented. The student should review and understand the work before submission.</p>
+  no observations or results were invented.</p>
   <p>ENGR 1050 · <a href="https://natrask.github.io/engr1050-fall2026/NewMaterial/FinalProject/rubric.html">Official rubric</a> ·
   Three-page format adapted from the <a href="https://natrask.github.io/engr1050-project-template/">course website template</a>.</p>
 </footer>
